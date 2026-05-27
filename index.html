@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Analysis System - Advanced Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Student Performance Analysis</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('prediction')">
+                    <i class="fas fa-brain"></i> Prediction
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('report')">
+                    <i class="fas fa-file-alt"></i> Report Card
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('upload')">
+                    <i class="fas fa-upload"></i> Upload CSV
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h1><i class="fas fa-chart-bar"></i> Interactive Dashboard</h1>
+                <p>Analyze student performance with dynamic filters and visualizations</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-card">
+                <h3><i class="fas fa-filter"></i> Filters</h3>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>Gender</label>
+                        <select id="filterGender" onchange="applyFilters()">
+                            <option value="all">All</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Lunch Type</label>
+                        <select id="filterLunch" onchange="applyFilters()">
+                            <option value="all">All</option>
+                            <option value="standard">Standard</option>
+                            <option value="free/reduced">Free/Reduced</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Test Preparation</label>
+                        <select id="filterTestPrep" onchange="applyFilters()">
+                            <option value="all">All</option>
+                            <option value="completed">Completed</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn-reset" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Total Students</h3>
+                        <p class="kpi-value" id="totalStudents">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Pass Rate</h3>
+                        <p class="kpi-value" id="passRate">0%</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon orange">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Avg Math Score</h3>
+                        <p class="kpi-value" id="avgMath">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon purple">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <h3>Avg Reading Score</h3>
+                        <p class="kpi-value" id="avgReading">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Average Scores by Subject</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> Pass vs Fail Distribution</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> Score Distribution by Range</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Section -->
+        <section id="prediction" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-brain"></i> Math Score Prediction</h1>
+                <p>Predict student math performance using machine learning</p>
+            </div>
+
+            <div class="prediction-container">
+                <div class="prediction-form-card">
+                    <h3><i class="fas fa-edit"></i> Enter Student Information</h3>
+                    <form id="predictionForm" onsubmit="predictScore(event)">
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="predGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Parental Education Level</label>
+                            <select id="predParentalEdu" required>
+                                <option value="">Select Education Level</option>
+                                <option value="some high school">Some High School</option>
+                                <option value="high school">High School</option>
+                                <option value="some college">Some College</option>
+                                <option value="associate's degree">Associate's Degree</option>
+                                <option value="bachelor's degree">Bachelor's Degree</option>
+                                <option value="master's degree">Master's Degree</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lunch Type</label>
+                            <select id="predLunch" required>
+                                <option value="">Select Lunch Type</option>
+                                <option value="standard">Standard</option>
+                                <option value="free/reduced">Free/Reduced</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Test Preparation Course</label>
+                            <select id="predTestPrep" required>
+                                <option value="">Select Status</option>
+                                <option value="completed">Completed</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reading Score (0-100)</label>
+                            <input type="number" id="predReading" min="0" max="100" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Writing Score (0-100)</label>
+                            <input type="number" id="predWriting" min="0" max="100" step="0.1" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-magic"></i> Predict Math Score
+                        </button>
+                    </form>
+                </div>
+
+                <div class="prediction-result-card" id="predictionResult" style="display: none;">
+                    <h3><i class="fas fa-chart-line"></i> Prediction Result</h3>
+                    <div class="prediction-score">
+                        <div class="score-circle" id="scoreCircle">
+                            <span id="predictedScore">0</span>
+                        </div>
+                        <p class="score-label">Predicted Math Score</p>
+                    </div>
+                    <div class="prediction-details">
+                        <div class="detail-item">
+                            <i class="fas fa-award"></i>
+                            <div>
+                                <strong>Performance Category</strong>
+                                <p id="performanceCategory">-</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-percentage"></i>
+                            <div>
+                                <strong>Model Accuracy</strong>
+                                <p id="modelConfidence">~75%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prediction-tips" id="predictionTips"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Card Section -->
+        <section id="report" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-file-alt"></i> Student Report Card Generator</h1>
+                <p>Generate comprehensive performance reports with personalized insights</p>
+            </div>
+
+            <div class="report-container">
+                <div class="report-form-card">
+                    <h3><i class="fas fa-keyboard"></i> Enter Student Scores</h3>
+                    <form id="reportForm" onsubmit="generateReport(event)">
+                        <div class="form-group">
+                            <label>Student Name (Optional)</label>
+                            <input type="text" id="reportName" placeholder="Enter student name">
+                        </div>
+                        <div class="form-group">
+                            <label>Math Score (0-100)</label>
+                            <input type="number" id="reportMath" min="0" max="100" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Reading Score (0-100)</label>
+                            <input type="number" id="reportReading" min="0" max="100" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Writing Score (0-100)</label>
+                            <input type="number" id="reportWriting" min="0" max="100" step="0.1" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-file-invoice"></i> Generate Report Card
+                        </button>
+                    </form>
+                </div>
+
+                <div class="report-card" id="reportCard" style="display: none;">
+                    <div class="report-header">
+                        <div>
+                            <h2><i class="fas fa-graduation-cap"></i> Student Performance Report</h2>
+                            <p class="report-name" id="reportNameDisplay"></p>
+                        </div>
+                        <div class="report-grade" id="reportGrade">A+</div>
+                    </div>
+                    
+                    <div class="report-scores">
+                        <div class="score-item">
+                            <i class="fas fa-calculator"></i>
+                            <div>
+                                <strong>Math</strong>
+                                <span id="reportMathDisplay">0</span>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <i class="fas fa-book"></i>
+                            <div>
+                                <strong>Reading</strong>
+                                <span id="reportReadingDisplay">0</span>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <i class="fas fa-pen"></i>
+                            <div>
+                                <strong>Writing</strong>
+                                <span id="reportWritingDisplay">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-summary">
+                        <div class="summary-item">
+                            <strong>Total Score</strong>
+                            <span id="reportTotal">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <strong>Percentage</strong>
+                            <span id="reportPercentage">0%</span>
+                        </div>
+                        <div class="summary-item">
+                            <strong>Average</strong>
+                            <span id="reportAverage">0</span>
+                        </div>
+                    </div>
+
+                    <div class="report-analysis">
+                        <div class="analysis-item strength">
+                            <i class="fas fa-star"></i>
+                            <div>
+                                <strong>Strength</strong>
+                                <p id="reportStrength">-</p>
+                            </div>
+                        </div>
+                        <div class="analysis-item weakness">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Needs Improvement</strong>
+                                <p id="reportWeakness">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-risk" id="reportRisk" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <div>
+                            <strong>⚠️ Student At Risk</strong>
+                            <p>Average score below 40. Immediate intervention recommended.</p>
+                        </div>
+                    </div>
+
+                    <div class="report-suggestions">
+                        <h4><i class="fas fa-lightbulb"></i> Personalized Suggestions</h4>
+                        <ul id="reportSuggestions"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-upload"></i> Upload Custom Dataset</h1>
+                <p>Upload your own CSV file to analyze student performance data</p>
+            </div>
+
+            <div class="upload-container">
+                <div class="upload-card">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Upload CSV File</h3>
+                    <p>File must contain: gender, math score, reading score, writing score</p>
+                    <input type="file" id="csvFileInput" accept=".csv" onchange="handleFileUpload(event)">
+                    <label for="csvFileInput" class="btn-upload">
+                        <i class="fas fa-file-csv"></i> Choose File
+                    </label>
+                    <div id="uploadStatus"></div>
+                </div>
+
+                <div class="upload-preview" id="uploadPreview" style="display: none;">
+                    <h3><i class="fas fa-table"></i> Data Preview</h3>
+                    <div class="preview-stats" id="previewStats"></div>
+                    <div class="preview-table-container">
+                        <table id="previewTable"></table>
+                    </div>
+                    <button class="btn-use-data" onclick="useUploadedData()">
+                        <i class="fas fa-check"></i> Use This Data for Analysis
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
